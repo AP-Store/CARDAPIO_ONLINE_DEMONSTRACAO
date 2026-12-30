@@ -1,4 +1,4 @@
-const API_URL = 'https://script.google.com/macros/s/AKfycbxI5_JniMOaWerQXvRPH3OXfN4iAO7fjbCsHz0HvAMyeKljkUpxKwZhGOqu4NUktk1U2g/exec'; // Cole aqui a URL /exec do seu Web App do Google Apps Script
+const API_URL = 'https://script.google.com/macros/s/AKfycbxI5_JniMOaWerQXvRPH3OXfN4iAO7fjbCsHz0HvAMyeKljkUpxKwZhGOqu4NUktk1U2g/exec';
 const VIEW_INICIAL = new URLSearchParams(window.location.search).get('view') === 'cozinha' ? 'cozinha' : 'cardapio';
 
 function chamarApi(acao, payload = {}) {
