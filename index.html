@@ -1,0 +1,47 @@
+const API_URL = 'https://script.google.com/macros/s/AKfycbxI5_JniMOaWerQXvRPH3OXfN4iAO7fjbCsHz0HvAMyeKljkUpxKwZhGOqu4NUktk1U2g/exec'; // Cole aqui a URL /exec do seu Web App do Google Apps Script
+const VIEW_INICIAL = new URLSearchParams(window.location.search).get('view') === 'cozinha' ? 'cozinha' : 'cardapio';
+
+function chamarApi(acao, payload = {}) {
+  return new Promise((resolve, reject) => {
+    if (API_URL) {
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ acao }, payload))
+      })
+        .then(r => r.json())
+        .then(resolve)
+        .catch(reject);
+      return;
+    }
+
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      const mapa = {
+        config: () => google.script.run.withSuccessHandler(resolve).obterConfigInicial(),
+        registrarPedido: () => google.script.run.withSuccessHandler(resolve).registrarPedido(payload.dadosPedido),
+        consultarPedidos: () => google.script.run.withSuccessHandler(resolve).consultarPedidosCliente(payload.codigos, payload.telefone),
+        autenticarAdmin: () => google.script.run.withSuccessHandler(resolve).autenticarAdmin(payload.senha),
+        listarPedidosCozinha: () => google.script.run.withSuccessHandler(resolve).listarPedidosCozinha(payload.senha),
+        atualizarStatusPedido: () => google.script.run.withSuccessHandler(resolve).atualizarStatusPedido(payload.senha, payload.numeroPedido, payload.novoStatus),
+        salvarItem: () => google.script.run.withSuccessHandler(resolve).salvarItemCardapio(payload.senha, payload.item),
+        alternarStatus: () => google.script.run.withSuccessHandler(resolve).alternarStatusItem(payload.senha, payload.id, payload.ativo),
+        excluirItem: () => google.script.run.withSuccessHandler(resolve).excluirItemCardapio(payload.senha, payload.id),
+        salvarLogo: () => google.script.run.withSuccessHandler(resolve).salvarLogoMarca(payload.senha, payload.logoDataUrl)
+      };
+      if (mapa[acao]) return mapa[acao]();
+    }
+
+    // Fallback local para demonstração estática sem backend
+    if (acao === 'config') {
+      resolve({
+        logoDataUrl: '',
+        itens: [
+          { id: 1, categoria: 'Pizzas', nome: 'Pizza Margherita Especial', descricao: 'Molho pelati, mussarela de búfala e manjericão.', preco: 49.9, imagem: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=600&q=80', ativo: true },
+          { id: 2, categoria: 'Massas', nome: 'Espaguete à Bolonhesa', descricao: 'Massa grano duro ao dente com ragu artesanal.', preco: 42.5, imagem: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=600&q=80', ativo: true }
+        ]
+      });
+    } else {
+      resolve({ sucesso: false, mensagem: 'Configure API_URL do Google Apps Script para persistir dados no GitHub Pages.' });
+    }
+  });
+}
