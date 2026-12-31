@@ -186,7 +186,7 @@
   <div class="sticky-controls">
     <div class="search-shell">
       <span>🔎</span>
-      <input type="text" id="searchInput" placeholder="O que você quer pedir hoje? Ex.: Pizza, Lasanha..." oninput="renderizarCardapio()">
+      <input type="text" id="searchInput" name="busca_ap_store_99" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="O que você quer pedir hoje? Ex.: Pizza, Lasanha..." oninput="renderizarCardapio()">
       <span class="search-count" id="searchCount">0 itens</span>
       <button type="button" class="btn-clear-search" id="btnClearSearch" onclick="limparBusca()">✕ Limpar</button>
     </div>
@@ -389,6 +389,10 @@
   const STAFF_INICIAL = params.get('staff') === '1' || VIEW_INICIAL === 'cozinha';
 
   const ORDEM_CATEGORIAS = ['Pizzas', 'Massas', 'Saladas', 'Sobremesas'];
+  const ITENS_FALLBACK = [
+    { id: 1, categoria: 'Pizzas', nome: 'Pizza Margherita Especial', descricao: 'Molho pelati, mussarela de búfala e manjericão.', preco: 49.9, imagem: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=600&q=80', ativo: true },
+    { id: 2, categoria: 'Massas', nome: 'Espaguete à Bolonhesa', descricao: 'Massa grano duro ao dente com ragu artesanal.', preco: 42.5, imagem: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=600&q=80', ativo: true }
+  ];
   let cardapio = [], cardapioAdmin = [], pedidosAdmin = [], pedidosCozinha = [], carrinho = [], quantidadesCard = {};
   let categoriaAtiva = 'Todos', senhaAdmAtual = '', logoTempDataUrl = '', pedidoSelecionado = null;
   let destinoPosLogin = 'adm', somAtivo = true, idsNovosConhecidos = new Set(), timerCozinha = null;
@@ -444,13 +448,7 @@
       }
 
       if (acao === 'config') {
-        resolve({
-          logoDataUrl: '',
-          itens: [
-            { id: 1, categoria: 'Pizzas', nome: 'Pizza Margherita Especial', descricao: 'Molho pelati, mussarela de búfala e manjericão.', preco: 49.9, imagem: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=600&q=80', ativo: true },
-            { id: 2, categoria: 'Massas', nome: 'Espaguete à Bolonhesa', descricao: 'Massa grano duro ao dente com ragu artesanal.', preco: 42.5, imagem: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=600&q=80', ativo: true }
-          ]
-        });
+        resolve({ logoDataUrl: '', itens: ITENS_FALLBACK });
       } else {
         resolve({ sucesso: false, mensagem: 'Configure API_URL do Google Apps Script para persistir dados.' });
       }
@@ -469,12 +467,18 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     if (STAFF_INICIAL) document.body.classList.add('staff-mode');
+    const busca = document.getElementById('searchInput');
+    busca.value = '';
+    setTimeout(() => { if (busca.value) { busca.value = ''; renderizarCardapio(); } }, 150);
+
     chamarApi('config').then(cfg => {
       cardapio = (cfg && cfg.itens) || [];
       if (cfg && cfg.logoDataUrl) { document.getElementById('headerLogo').src = cfg.logoDataUrl; logoTempDataUrl = cfg.logoDataUrl; }
       renderizarCardapio();
     }).catch(() => {
-      abrirInfoModal('Conexão', 'Não foi possível carregar o cardápio remoto. Verifique a publicação do Web App.');
+      cardapio = ITENS_FALLBACK;
+      renderizarCardapio();
+      abrirInfoModal('Conexão', 'Não foi possível carregar o cardápio remoto. Exibindo itens de demonstração; verifique a publicação do Web App.');
     });
     if (VIEW_INICIAL === 'cozinha') abrirCozinha();
   });
